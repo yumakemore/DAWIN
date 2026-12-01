@@ -657,6 +657,8 @@ def main() -> None:
     )
     parser.add_argument("--ablation", type=str, default="none")
     parser.add_argument("--no-parallel-scan", action="store_true")
+    parser.add_argument("--data-root", type=str, default=None, help="Root directory for external datasets (PhysioNet2012, ETH/UCY+JAAD).")
+    parser.add_argument("--strict-real-data", action="store_true", help="Fail instead of falling back to synthetic/analytic data when external data or MuJoCo is unavailable.")
     parser.add_argument("--out-dir", type=str, default="results_dawin")
     args = parser.parse_args()
 
@@ -669,7 +671,14 @@ def main() -> None:
     if args.task in {"damped_oscillator", "dt_irrelevant"}:
         train_loader, val_loader, test_loader, meta = generate_synthetic_irregular_data(task=args.task)
     elif HAS_BENCHMARK_DATASETS:
-        bundle = get_benchmark_bundle(args.task)
+        try:
+            bundle = get_benchmark_bundle(args.task, data_root=args.data_root)
+        except TypeError:
+            bundle = get_benchmark_bundle(args.task)
+        src = str(getattr(bundle, "meta", {}).get("data_source", "external_or_sim" if args.data_root else "synthetic_or_sim_default"))
+        print(f"[Data Provenance] task={args.task} | data_root={args.data_root} | source={src}")
+        if args.strict_real_data and ("synthetic" in src.lower() or "analytic" in src.lower() or (args.task.startswith(("PhysioNet", "ETH_UCY")) and not args.data_root)):
+            raise RuntimeError(f"--strict-real-data set, but task '{args.task}' resolved to fallback source '{src}' (data_root={args.data_root}).")
         train_loader, val_loader, test_loader = bundle.get_loaders(batch_size=256)
         meta = dict(bundle.meta) if bundle.meta else {}
         meta.setdefault("d_in", bundle.in_features)
@@ -678,6 +687,7 @@ def main() -> None:
         meta.setdefault("pred_len", bundle.pred_len)
         meta.setdefault("task_type", bundle.task_type)
         meta.setdefault("stats", bundle.stats)
+        meta.setdefault("data_source", src)
         meta.setdefault("higher_is_better", bundle.task_type == "binary_classification")
     else:
         raise RuntimeError(f"Task '{args.task}' requires dawin_datasets.py to be importable.")

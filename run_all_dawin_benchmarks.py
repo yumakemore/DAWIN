@@ -483,6 +483,17 @@ def parse_args() -> argparse.Namespace:
         help="Override default batch size per task.",
     )
     parser.add_argument(
+        "--data-root",
+        type=str,
+        default=None,
+        help="Root directory for external datasets (PhysioNet2012, ETH/UCY+JAAD).",
+    )
+    parser.add_argument(
+        "--strict-real-data",
+        action="store_true",
+        help="Fail instead of falling back to synthetic/analytic generators.",
+    )
+    parser.add_argument(
         "--results-dir",
         type=str,
         default="results_dawin",
@@ -572,7 +583,7 @@ def main() -> None:
     if not args.profile_only:
         print(f"\n[Batch Runner] Executing {len(selected_jobs)} benchmark tasks | Precision={args.precision}")
         for idx, job in enumerate(selected_jobs, start=1):
-            summary_path = results_dir / f"{job.backbone}_{job.task}_{args.precision}.json"
+            summary_path = results_dir / f"{job.backbone}_{job.task}_{args.precision}_results.json"
             if summary_path.exists() and not args.force:
                 print(f"[{idx}/{len(selected_jobs)}] Skipping {job.task} (already exists: {summary_path})")
                 continue
@@ -599,6 +610,8 @@ def main() -> None:
                 str(args.laplacian_weight),
                 "--out-dir",
                 str(results_dir),
+                *( ["--data-root", args.data_root] if args.data_root else [] ),
+                *( ["--strict-real-data"] if args.strict_real_data else [] ),
                 "--seeds",
                 *[str(s) for s in args.seeds],
             ]

@@ -200,7 +200,8 @@ def _simulate_mujoco_episodes(
     except ImportError:
         has_gym = False
 
-    if has_gym and env_name != 'Walker2d-v5':
+    if has_gym:
+        _sim_source = "mujoco_sim"
         env = gym.make(env_name, terminate_when_unhealthy=False, max_episode_steps=5000) if env_name in ("Walker2d-v5", "Hopper-v5") else gym.make(env_name, max_episode_steps=5000)
         for ep_seed in episode_seeds:
             xs, dts, ys = [], [], []
@@ -243,6 +244,7 @@ def _simulate_mujoco_episodes(
                 })
         env.close()
     else:
+        _sim_source = "analytic_surrogate"
         # Coupled nonlinear articulated-body surrogate matching exact dimensions & dt scaling
         A_sys = rng.normal(0.0, 0.35, size=(s_dim, s_dim)).astype(np.float32)
         U, _, Vt = np.linalg.svd(A_sys)
@@ -303,11 +305,17 @@ def load_mujoco_irregular_bundle(
     test_seeds = list(range(9000, 9000 + n_test_episodes))
 
     if data_dir and os.path.exists(os.path.join(data_dir, f"{env_name}_splits.npz")):
+        data_source = "external_npz"
         loaded = np.load(os.path.join(data_dir, f"{env_name}_splits.npz"))
         x_tr, dt_tr, y_tr = loaded["x_tr"], loaded["dt_tr"], loaded["y_tr"]
         x_va, dt_va, y_va = loaded["x_va"], loaded["dt_va"], loaded["y_va"]
         x_te, dt_te, y_te = loaded["x_te"], loaded["dt_te"], loaded["y_te"]
     else:
+        try:
+            import gymnasium  # noqa: F401
+            data_source = "mujoco_sim"
+        except ImportError:
+            data_source = "analytic_surrogate"
         tr_eps = _simulate_mujoco_episodes(env_name, train_seeds, transitions_per_episode, train_step_choices, rng)
         va_eps = _simulate_mujoco_episodes(env_name, val_seeds, transitions_per_episode, train_step_choices, rng)
         te_eps = _simulate_mujoco_episodes(env_name, test_seeds, transitions_per_episode, test_step_choices, rng)
@@ -347,7 +355,7 @@ def load_mujoco_irregular_bundle(
             "y_std": y_std,
             "dt_scale": np.array([dt_scale], dtype=np.float32),
         },
-        meta={"physics_h": spec["h"], "window_len": spec["window_len"]},
+        meta={"physics_h": spec["h"], "window_len": spec["window_len"], "data_source": data_source},
     )
 
 
@@ -509,8 +517,10 @@ def load_physionet2012_bundle(
     D = len(channels)
 
     if raw_dir and os.path.exists(raw_dir):
+        data_source = "external_physionet2012"
         records, labels = _parse_physionet_set_a(raw_dir, channels)
     else:
+        data_source = "synthetic_physionet_fallback"
         default_len = 64 if protocol == "dense_wsp" else seq_len
         records, labels = _generate_synthetic_physionet(
             n_patients=400, n_channels=D, seq_len=default_len, seed=seed
@@ -590,6 +600,7 @@ def load_physionet2012_bundle(
             val_dataset=IrregularSequenceDataset(x_va, dt_va, y_va),
             test_dataset=IrregularSequenceDataset(x_te, dt_te, y_te),
             stats={"ch_mean": ch_mean, "ch_std": ch_std, "y_mean": y_mean, "y_std": y_std},
+            meta={"protocol": protocol, "num_channels": D, "data_source": data_source},
         )
 
     # Mask-aware protocols (fixed sequence budget L=seq_len, padded/truncated from admission)
@@ -661,7 +672,7 @@ def load_physionet2012_bundle(
         val_dataset=IrregularSequenceDataset(x_va, dt_va, y_va, mask=m_va),
         test_dataset=IrregularSequenceDataset(x_te, dt_te, y_te, mask=m_te),
         stats={"ch_mean": ch_mean, "ch_std": ch_std},
-        meta={"protocol": protocol, "num_channels": D},
+        meta={"protocol": protocol, "num_channels": D, "data_source": data_source},
     )
 
 
@@ -755,9 +766,11 @@ def load_eth_ucy_jaad_bundle(
         and 'motion_features' (6D: [x, y, vx, vy, ax, ay]).
     """
     if npz_path and os.path.exists(npz_path):
+        data_source = "external_eth_ucy_jaad"
         data = np.load(npz_path, allow_pickle=True)
         trajectories = list(data["trajectories"])
     else:
+        data_source = "synthetic_pedestrian_fallback"
         trajectories = _generate_synthetic_pedestrian_trajectories(
             n_agents=420, fps=fps, drop_prob=0.35, seed=seed
         )
@@ -837,7 +850,7 @@ def load_eth_ucy_jaad_bundle(
             "dt_mean": np.array([dt_mean], dtype=np.float32),
             "dt_std": np.array([dt_std], dtype=np.float32),
         },
-        meta={"t_obs": t_obs, "t_pred": t_pred, "fps": fps, "feature_mode": feature_mode},
+        meta={"t_obs": t_obs, "t_pred": t_pred, "fps": fps, "feature_mode": feature_mode, "data_source": data_source},
     )
 
 
