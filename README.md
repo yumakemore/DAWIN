@@ -173,7 +173,7 @@ If you find DAWIN useful in your research, please cite both the paper and the so
   title     = {dawin: PyPI Distribution of Damped Atomic Wave Integration Neurons},
   year      = {2026},
   publisher = {Python Package Index (PyPI)},
-  version   = {1.0.6},
+  version   = {1.0.7},
   url       = {https://pypi.org/project/dawin/}
 }
 ```
