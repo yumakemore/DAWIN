@@ -85,6 +85,7 @@ To reproduce the full 11-task benchmark suite, LaTeX tables, and figures from so
 git clone https://github.com/yumakemore/DAWIN.git
 cd DAWIN
 pip install -r requirements.txt
+tar -xzf data/dawin_external_data.tar.gz
 ```
 
 Following our NVIDIA B200 experimental protocol, mixed-precision runs default to `--precision bf16` with matrix-multiplication TF32 disabled (`torch.backends.cuda.matmul.allow_tf32 = False`), cuDNN TF32 enabled (`torch.backends.cudnn.allow_tf32 = True`), and FP32 accumulation retained inside the associative scan recurrence.
@@ -116,7 +117,9 @@ All benchmark, profiling, and export commands save outputs to `./results_dawin` 
 
 ### 1. Full 11-Task 10-Seed Benchmark Sweep
 ```bash
-python run_all_dawin_benchmarks.py --precision bf16 --laplacian-weight 1e-4 --device cuda:0
+python run_all_dawin_benchmarks.py --tasks damped_oscillator dt_irrelevant HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
+python run_all_dawin_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
+python run_all_dawin_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 ```
 
 ### 2. Standalone RQ4 GPU Throughput & Memory Profiling (BF16)
