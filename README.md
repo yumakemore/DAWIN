@@ -3,6 +3,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/dawin.svg)](https://pypi.org/project/dawin/)
 [![Quickstart in Colab](https://img.shields.io/badge/Colab-Quickstart_%2830s%29-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/yumakemore/DAWIN/blob/main/DAWIN_Quickstart.ipynb)
 [![11-Task Benchmarks in Colab](https://img.shields.io/badge/Colab-11--Task_Benchmarks-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/yumakemore/DAWIN/blob/main/DAWIN_10seed.ipynb)
+[![Real Data Benchmarks in Colab](https://img.shields.io/badge/Colab-Real_Data_%28A100%29-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/yumakemore/DAWIN/blob/main/DAWIN_RealData_A100.ipynb)
 [![arXiv](https://img.shields.io/badge/arXiv-2611.30025-b31b1b.svg)](https://arxiv.org/abs/2611.30025)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24485896.svg)](https://doi.org/10.5281/zenodo.24485896)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
@@ -68,6 +69,8 @@ reg_loss = hidden_layer.laplacian_penalty()    # closed-form spatiotemporal curv
 * `verify_triton_dawin.py`: Verifies numerical parity of the multi-block Triton kernel under `FP32`, `BF16`, and `FP16` autocast and benchmarks GPU latency.
 * [`DAWIN_Quickstart.ipynb`](DAWIN_Quickstart.ipynb): Lightweight 30-second PyPI quickstart demo (`pip install dawin`) requiring no repository cloning.
 * [`DAWIN_10seed.ipynb`](DAWIN_10seed.ipynb): Self-contained Jupyter/Colab notebook for interactive GPU execution and result inspection.
+* [`DAWIN_RealData_A100.ipynb`](DAWIN_RealData_A100.ipynb): Google Colab A100 notebook with automatic Google Drive checkpointing for reproducing the 6 real-data 10-seed benchmarks (`Walker2d-v5`, `PhysioNet2012-*`, and `ETH_UCY_JAAD-*`).
+
 
 ---
 
