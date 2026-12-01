@@ -416,9 +416,11 @@ class MatchedTimeTransformer(nn.Module):
             torch.ones(L, L, device=x.device, dtype=torch.bool), diagonal=1
         )
         inp = torch.cat([x, dt, torch.log1p(dt.clamp_min(0.0))], dim=-1)
-        h = self.in_proj(inp)
-        h = self.encoder(h, mask=attn_mask)
-        return self.readout(h)
+        with torch.amp.autocast(device_type=x.device.type, enabled=False):
+            h = self.in_proj(inp.float())
+            h = self.encoder(h, mask=attn_mask)
+            out = self.readout(h)
+        return out.to(x.dtype)
 
 
 class _CDEFunc(nn.Module):
