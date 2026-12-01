@@ -23,3 +23,11 @@ results_dawin/
 DAWIN_results/
 DAWIN_paper/
 DAWIN_announcements/
+data/README.txt
+data/data_test.sh
+data/eth_ucy_jaad.npz
+data/raw_trajectories/
+data/physionet2012/
+release_script.sh
+
+
