@@ -1,7 +1,7 @@
 {
   "title": "DAWIN: Damped Atomic Wave Integration Neurons (PyTorch & Triton Reference Implementation)",
   "upload_type": "software",
-  "version": "v1.0.7",
+  "version": "v1.0.8",
   "description": "Official PyTorch and multi-block Triton reference implementation for Damped Atomic Wave Integration Neurons (DAWIN): A Universal Primitive for Continuous-Time Spatiotemporal Learning.",
   "creators": [
     {
