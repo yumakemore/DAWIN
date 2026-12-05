@@ -4,6 +4,8 @@
 [![Quickstart in Colab](https://img.shields.io/badge/Colab-Quickstart_%2830s%29-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/yumakemore/DAWIN/blob/main/DAWIN_Quickstart.ipynb)
 [![11-Task Benchmarks in Colab](https://img.shields.io/badge/Colab-11--Task_Benchmarks-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/yumakemore/DAWIN/blob/main/DAWIN_10seed.ipynb)
 [![Real Data Benchmarks in Colab](https://img.shields.io/badge/Colab-Real_Data_%28A100%29-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/yumakemore/DAWIN/blob/main/DAWIN_RealData_A100.ipynb)
+[![Hugging Face Demo Space](https://img.shields.io/badge/%F0%9F%A4%97_Hugging_Face-Spaces-blue)](https://huggingface.co/spaces/yumakemore/DAWIN-demo)
+[![Hugging Face Model Card](https://img.shields.io/badge/HuggingFace-Model-orange?logo=huggingface)](https://huggingface.co/yumakemore/DAWIN)
 [![arXiv](https://img.shields.io/badge/arXiv-2611.30025-b31b1b.svg)](https://arxiv.org/abs/2611.30025)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24485896.svg)](https://doi.org/10.5281/zenodo.24485896)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
