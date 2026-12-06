@@ -31,24 +31,29 @@ where **α<sub>m</sub>(Δt<sub>i</sub>) = 1 − e<sup>−γ<sub>m</sub>Δt<sub>i
 
 ```python
 import torch
+import torch.nn as nn
 from dawin import DAWINLinear
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+x = torch.randn(8, 128, 16, device=device)      # [B, L, d_in]
+dt = torch.rand(8, 128, device=device) * 0.5    # irregular elapsed intervals
 
-# Batch size B=8, sequence length L=128, input dim d_in=16, hidden units M=64
-x = torch.randn(8, 128, 16, device=device)
-dt = torch.rand(8, 128, device=device) * 0.5  # irregular elapsed intervals
+# --- Standard Discrete Block (ignores irregular dt) ---
+# block = nn.Sequential(nn.Linear(16, 64), nn.GELU(), nn.Linear(64, 4)).to(device)
+# y = block(x)
 
-# Hidden layer emits paired real/imaginary quadratures [B, L, 2*M]
+# --- Drop-In Continuous-Time Replacement (with DAWINLinear) ---
+# mode="quad" emits paired real/imaginary quadratures [B, L, 2*M] (use mode="real" for exact [B, L, M] parity)
 hidden_layer = DAWINLinear(in_features=16, out_features=64, mode="quad").to(device)
-# Readout layer emits real quadrature [B, L, M]
 out_layer = DAWINLinear(in_features=128, out_features=4, mode="real").to(device)
 
-h = hidden_layer(x, dt)                        # [8, 128, 128]
-y = out_layer(h, dt)                           # [8, 128, 4]
-reg_loss = hidden_layer.laplacian_penalty()    # closed-form spatiotemporal curvature penalty
+h = hidden_layer(x, dt)                         # [8, 128, 128]
+y = out_layer(h, dt)                            # [8, 128, 4]
+reg_loss = hidden_layer.laplacian_penalty()     # closed-form spatiotemporal curvature penalty
 
-print("Device:", device, "| h:", h.shape, "| y:", y.shape, "| reg_loss:", reg_loss.item())
+print(f"Device: {device}")
+print(f"Hidden quadrature shape: {tuple(h.shape)}, Output shape: {tuple(y.shape)}")
+print(f"Laplacian curvature penalty: {reg_loss.item():.6f}")
 ```
 
 ---
