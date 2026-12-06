@@ -33,18 +33,22 @@ where **α<sub>m</sub>(Δt<sub>i</sub>) = 1 − e<sup>−γ<sub>m</sub>Δt<sub>i
 import torch
 from dawin import DAWINLinear
 
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
 # Batch size B=8, sequence length L=128, input dim d_in=16, hidden units M=64
-x = torch.randn(8, 128, 16, device="cuda")
-dt = torch.rand(8, 128, device="cuda") * 0.5  # irregular elapsed intervals
+x = torch.randn(8, 128, 16, device=device)
+dt = torch.rand(8, 128, device=device) * 0.5  # irregular elapsed intervals
 
 # Hidden layer emits paired real/imaginary quadratures [B, L, 2*M]
-hidden_layer = DAWINLinear(in_features=16, out_features=64, mode="quad").cuda()
+hidden_layer = DAWINLinear(in_features=16, out_features=64, mode="quad").to(device)
 # Readout layer emits real quadrature [B, L, M]
-out_layer = DAWINLinear(in_features=128, out_features=4, mode="real").cuda()
+out_layer = DAWINLinear(in_features=128, out_features=4, mode="real").to(device)
 
 h = hidden_layer(x, dt)                        # [8, 128, 128]
 y = out_layer(h, dt)                           # [8, 128, 4]
 reg_loss = hidden_layer.laplacian_penalty()    # closed-form spatiotemporal curvature penalty
+
+print("Device:", device, "| h:", h.shape, "| y:", y.shape, "| reg_loss:", reg_loss.item())
 ```
 
 ---
