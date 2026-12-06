@@ -27,7 +27,7 @@ where **α<sub>m</sub>(Δt<sub>i</sub>) = 1 − e<sup>−γ<sub>m</sub>Δt<sub>i
 
 ## Drop-In Usage Example
 
-`DAWINLinear` (and its fused CUDA kernel `TritonDAWINLinear`) replaces `nn.Linear + Activation` anywhere in a model while propagating continuous-time complex quadrature states across irregular intervals Δt<sub>i</sub>:
+`DAWINLinear` can serve as a drop-in replacement for `nn.Linear + Activation` in any model when inputs carry irregular Δt :
 
 ```python
 import torch
