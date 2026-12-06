@@ -43,6 +43,7 @@ dt = torch.rand(8, 128, device=device) * 0.5    # irregular elapsed intervals
 # y = block(x)
 
 # --- Drop-In Continuous-Time Replacement (with DAWINLinear) ---
+# On CUDA, DAWINLinear dispatches automatically to TritonDAWINLinear (use_triton=True by default; falls back to PyTorch on CPU)
 # mode="quad" emits paired real/imaginary quadratures [B, L, 2*M] (use mode="real" for exact [B, L, M] parity)
 hidden_layer = DAWINLinear(in_features=16, out_features=64, mode="quad").to(device)
 out_layer = DAWINLinear(in_features=128, out_features=4, mode="real").to(device)
